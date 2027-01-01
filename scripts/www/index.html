@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>NexusAd Ads Manager - 智能广告投放与数据后台</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans SC', 'sans-serif'],
+                    },
+                    colors: {
+                        bg: '#0a0e17',
+                        surface: '#111827',
+                        surfaceAlt: '#151d2e',
+                        borderSubtle: '#1f2937',
+                        accentBlue: '#3b82f6',
+                        accentEmerald: '#10b981',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0a0e17;
+            color: #e5e7eb;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+        /* Subtle scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0a0e17; }
+        ::-webkit-scrollbar-thumb { background: #1f2937; border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #374151; }
+
+        /* Range Slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            background: #1f2937;
+            border-radius: 999px;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: #3b82f6;
+            border: 2px solid #e5e7eb;
+            cursor: pointer;
+            -webkit-appearance: none;
+            margin-top: -6px;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.7);
+        }
+
+        /* Toggle Switch */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #10b981;
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #10b981;
+        }
+
+        .glass-panel {
+            background: rgba(17, 24, 39, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid #1f2937;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeIn 0.25s ease-out forwards; }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+        .animate-slide-in { animation: slideInRight 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        @media (max-width: 639px) {
+            body {
+                min-width: 320px;
+            }
+            #view-login {
+                min-height: 100dvh;
+            }
+            #view-login > div:first-child {
+                min-height: auto;
+                padding: 1.25rem 1rem;
+            }
+            #login-slogan {
+                margin: 1.25rem 0 0;
+            }
+            #login-slogan .grid {
+                gap: 0.5rem;
+                margin-top: 1.25rem;
+            }
+            #login-slogan .grid > div {
+                padding: 0.65rem;
+            }
+            #view-login > div:first-child > div:last-child {
+                display: none;
+            }
+            #view-login > div:last-child {
+                align-items: flex-start;
+                padding: 1rem;
+                padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+            }
+            #view-login > div:last-child > div {
+                max-width: none;
+                padding: 1.25rem;
+            }
+            #app-shell main {
+                padding: 0.75rem;
+            }
+            #app-shell header {
+                height: 56px;
+                padding-left: 0.75rem;
+                padding-right: 0.75rem;
+            }
+            #app-shell,
+            #app-shell > div.flex-1,
+            #app-shell main {
+                width: 100%;
+                max-width: 100vw;
+                min-width: 0;
+            }
+            #app-shell header > div:last-child {
+                gap: 0.25rem;
+            }
+            #app-shell header > div:last-child > button:first-of-type {
+                display: none;
+            }
+            #page-title {
+                max-width: 92px;
+            }
+            .topup-button {
+                padding-left: 0.5rem;
+                padding-right: 0.5rem;
+            }
+            .topup-button span {
+                display: none;
+            }
+            #app-shell nav.fixed {
+                height: calc(64px + env(safe-area-inset-bottom));
+                padding-bottom: env(safe-area-inset-bottom);
+            }
+            #app-shell > div.flex-1 {
+                padding-bottom: calc(64px + env(safe-area-inset-bottom));
+            }
+            .kpi-card {
+                min-width: 0;
+            }
+            input,
+            select,
+            button {
+                font-size: 16px;
+            }
+            #view-login input,
+            #view-login button {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen">
+
+    <!-- ==================== 1. 登录页面 (LOGIN VIEW) ==================== -->
+    <div id="view-login" class="min-h-screen w-full flex flex-col lg:flex-row bg-[#0a0e17]">
+        <!-- 左侧品牌展示区 -->
+        <div class="lg:w-1/2 relative overflow-hidden p-8 lg:p-14 flex flex-col justify-between bg-gradient-to-br from-[#0f172a] via-[#0a0e17] to-[#0a192f] border-b lg:border-b-0 lg:border-r border-[#1f2937]">
+            <div class="absolute -top-24 -left-24 w-96 h-96 bg-blue-600/15 rounded-full blur-[100px] pointer-events-none"></div>
+            <div class="absolute bottom-0 right-0 w-80 h-80 bg-emerald-500/10 rounded-full blur-[90px] pointer-events-none"></div>
+
+            <!-- Logo -->
+            <div class="relative flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-emerald-400 p-[1.5px]">
+                    <div class="w-full h-full bg-[#0a0e17] rounded-[10px] flex items-center justify-center">
+                        <i data-lucide="zap" class="w-5 h-5 text-blue-400"></i>
+                    </div>
+                </div>
+                <div>
+                    <h1 class="text-xl font-extrabold tracking-tight text-white">Nexus<span class="text-blue-400">Ad</span> <span class="text-xs font-medium text-emerald-400 px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20 ml-1">DSP</span></h1>
+                    <p class="text-[11px] text-slate-400 uppercase tracking-widest">Ads Manager Console</p>
+                </div>
+            </div>
+
+            <!-- 标语与实时统计 -->
+            <div id="login-slogan" class="relative my-10 lg:my-0">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/25 text-blue-400 text-xs font-medium mb-5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    全球 RTB 竞价引擎实时运行中 · 延迟 18ms
+                </div>
+                <h2 class="text-3xl lg:text-4xl font-extrabold text-white leading-tight">
+                    精准触达全球受众<br/>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-emerald-400">智能化程序化投流平台</span>
+                </h2>
+                <p class="mt-4 text-sm text-slate-400 max-w-md leading-relaxed">
+                    对标 ExoClick 架构打造的新一代广告主 DSP 后台，支持 Push、Native、Popunder、Interstitial 及视频贴片实时竞价与多维数据追踪。
+                </p>
+
+                <div class="grid grid-cols-3 gap-4 mt-8 max-w-md">
+                    <div class="bg-[#111827]/80 border border-[#1f2937] rounded-xl p-3.5">
+                        <div class="text-xs text-slate-400">日均曝光</div>
+                        <div class="text-lg font-bold text-white mt-1">12.8<span class="text-blue-400 text-sm">B+</span></div>
+                    </div>
+                    <div class="bg-[#111827]/80 border border-[#1f2937] rounded-xl p-3.5">
+                        <div class="text-xs text-slate-400">覆盖国家</div>
+                        <div class="text-lg font-bold text-white mt-1">200<span class="text-emerald-400 text-sm">+</span></div>
+                    </div>
+                    <div class="bg-[#111827]/80 border border-[#1f2937] rounded-xl p-3.5">
+                        <div class="text-xs text-slate-400">活跃广告主</div>
+                        <div class="text-lg font-bold text-white mt-1">54<span class="text-blue-400 text-sm">K</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="relative text-xs text-slate-500">
+                © 2027 NexusAd Network · 全链路 S2S 归因与反作弊风控保护
+            </div>
+        </div>
+
+        <!-- 右侧登录表单区 -->
+        <div class="lg:w-1/2 flex items-center justify-center p-6 sm:p-10 lg:p-14">
+            <div class="w-full max-w-md bg-[#111827] border border-[#1f2937] rounded-2xl p-6 sm:p-8 shadow-2xl">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h3 id="auth-heading" class="text-xl font-bold text-white">登录广告主后台</h3>
+                        <p id="auth-subheading" class="text-xs text-slate-400 mt-1">管理您的投放活动、实时数据与扣费流水</p>
+                    </div>
+                </div>
+
+                <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">工作邮箱</label>
+                        <div class="relative">
+                            <i data-lucide="mail" class="w-4 h-4 text-slate-500 absolute left-3.5 top-3"></i>
+                            <input id="login-email" type="email" value="" required class="w-full bg-[#0a0e17] border border-[#1f2937] rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">登录密码</label>
+                        <div class="relative">
+                            <i data-lucide="lock" class="w-4 h-4 text-slate-500 absolute left-3.5 top-3"></i>
+                            <input id="login-password" type="password" value="" required class="w-full bg-[#0a0e17] border border-[#1f2937] rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500">
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between text-xs">
+                        <label class="flex items-center gap-2 text-slate-400 cursor-pointer">
+                            <input type="checkbox" checked class="rounded border-[#1f2937] bg-[#0a0e17] text-blue-500 focus:ring-0">
+                            记住登录状态
+                        </label>
+                        <button type="button" onclick="toggleAuthMode('forgot')" class="text-blue-400 hover:underline">忘记密码？</button>
+                    </div>
+
+                    <button type="submit" id="auth-submit-btn" class="w-full py-2.5 rounded-xl bg-[#151d2e] hover:bg-[#1f2937] border border-[#374151] text-white font-semibold text-sm transition-colors">
+                        登录控制台
+                    </button>
+                </form>
+
+                <div class="mt-6 text-center text-xs text-slate-400">
+                    <span id="auth-toggle-text">还没有广告主账户？</span>
+                    <button type="button" id="auth-toggle-btn" onclick="toggleAuthMode('register')" class="text-emerald-400 font-medium hover:underline ml-1">免费注册账户</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 2. 主后台应用框架 (APP SHELL) ==================== -->
+    <div id="app-shell" class="hidden min-h-screen flex bg-[#0a0e17]">
+        <!-- 桌面端固定左侧边栏 -->
+        <aside class="hidden md:flex flex-col w-60 bg-[#111827] border-r border-[#1f2937] fixed inset-y-0 left-0 z-30">
+            <!-- Logo -->
+            <div class="h-16 px-5 flex items-center gap-2.5 border-b border-[#1f2937]">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-emerald-400 p-[1.5px]">
+                    <div class="w-full h-full bg-[#0a0e17] rounded-[6px] flex items-center justify-center">
+                        <i data-lucide="zap" class="w-4 h-4 text-blue-400"></i>
+                    </div>
+                </div>
+                <div class="font-bold text-white tracking-tight">Nexus<span class="text-blue-400">Ad</span> <span class="text-[10px] text-emerald-400 font-normal">DSP</span></div>
+            </div>
+
+            <!-- 导航菜单 -->
+            <nav class="flex-1 p-3 space-y-1">
+                <button onclick="navigate('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-[#151d2e]">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                    <span>数据总览</span>
+                </button>
+                <button onclick="navigate('campaigns')" data-nav="campaigns" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-[#151d2e]">
+                    <i data-lucide="megaphone" class="w-4 h-4"></i>
+                    <span>广告活动与定向</span>
+                </button>
+                <button onclick="navigate('orders')" data-nav="orders" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-[#151d2e]">
+                    <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+                    <span>历史订单详情</span>
+                </button>
+                <button onclick="navigate('billing')" data-nav="billing" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-[#151d2e]">
+                    <i data-lucide="wallet" class="w-4 h-4"></i>
+                    <span>财务与扣费记录</span>
+                </button>
+            </nav>
+
+            <!-- 底部账户信息 -->
+            <div class="p-3 border-t border-[#1f2937]">
+                <div class="p-3 rounded-xl bg-[#151d2e] border border-[#1f2937] flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center text-xs font-bold">AD</div>
+                    <div class="min-w-0 flex-1">
+                        <div class="text-xs font-semibold text-white truncate">Global Media Ltd.</div>
+                        <div class="text-[10px] text-emerald-400">VIP 广告主 · 已认证</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 右侧主内容区域 -->
+        <div class="flex-1 md:pl-60 flex flex-col min-h-screen pb-16 md:pb-0">
+            <!-- 顶部栏 -->
+            <header class="sticky top-0 z-20 h-16 glass-panel border-b border-[#1f2937] border-t-0 border-x-0 px-4 md:px-6 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <!-- 移动端 Logo -->
+                    <button type="button" onclick="openCheatOverlay()" class="md:hidden w-8 h-8 rounded-lg bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400" title="Order Data Console" aria-label="Order Data Console">
+                        <i data-lucide="zap" class="w-4 h-4"></i>
+                    </button>
+                    <h2 id="page-title" class="text-base md:text-lg font-bold text-white truncate">Overview</h2>
+                </div>
+
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- 日期范围选择器 -->
+                    <select id="global-date-range" onchange="handleDateRangeChange(this.value)" class="hidden sm:block bg-[#151d2e] border border-[#1f2937] text-xs text-slate-200 rounded-lg px-2.5 py-2 focus:outline-none focus:border-blue-500">
+                        <option value="today">今天</option>
+                        <option value="7d" selected>近 7 天</option>
+                        <option value="30d">近 30 天</option>
+                    </select>
+
+                    <!-- 账户余额胶囊 -->
+                    <div class="flex items-center gap-2 bg-[#151d2e] border border-[#1f2937] rounded-full pl-3 pr-1 py-1">
+                        <span class="hidden sm:inline text-[11px] text-slate-400">余额</span>
+                        <span id="topbar-balance" class="text-xs sm:text-sm font-mono font-bold text-emerald-400">$12,480.50</span>
+                        <button onclick="openTopUpModal()" class="topup-button px-2.5 py-1 rounded-full bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-semibold transition-colors flex items-center gap-1">
+                            <i data-lucide="plus" class="w-3 h-3"></i> <span>充值</span>
+                        </button>
+                    </div>
+
+                    <!-- 通知铃铛 -->
+                    <button onclick="showToast('暂无新的系统告警，所有活跃活动正常运行中')" class="relative p-2 rounded-lg bg-[#151d2e] border border-[#1f2937] text-slate-300 hover:text-white">
+                        <i data-lucide="bell" class="w-4 h-4"></i>
+                        <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-400"></span>
+                    </button>
+
+                    <!-- 退出登录 -->
+                    <button onclick="handleLogout()" title="退出登录" class="p-2 rounded-lg bg-[#151d2e] border border-[#1f2937] text-slate-400 hover:text-red-400 transition-colors">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- 页面动态容器 -->
+            <main class="flex-1 p-4 md:p-6 max-w-[1440px] w-full mx-auto">
+
+                <!-- 2.1 数据总览 (DASHBOARD) -->
+                <section id="view-dashboard" class="space-y-5 animate-fade-in">
+                    <!-- 移动端日期选择 -->
+                    <div class="sm:hidden flex items-center justify-between">
+                        <span class="text-xs text-slate-400">数据统计周期</span>
+                        <select onchange="handleDateRangeChange(this.value)" class="bg-[#151d2e] border border-[#1f2937] text-xs text-slate-200 rounded-lg px-2.5 py-1.5">
+                            <option value="today">今天</option>
+                            <option value="7d" selected>近 7 天</option>
+                            <option value="30d">近 30 天</option>
+                        </select>
+                    </div>
+
+                    <!-- KPI 卡片 -->
+                    <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 md:gap-4" id="kpi-container">
+                        <!-- 由 JS 渲染 -->
+                    </div>
+
+                    <!-- 图表区域 -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                        <div class="lg:col-span-8 bg-[#111827] border border-[#1f2937] rounded-2xl p-4 md:p-5">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                                <div>
+                                    <h3 class="text-sm font-bold text-white">核心投放趋势</h3>
+                                    <p class="text-[11px] text-slate-400">展示量、点击量与总消耗实时对比</p>
+                                </div>
+                                <div class="flex items-center gap-3 text-[11px]">
+                                    <span class="flex items-center gap-1.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>展示量</span>
+                                    <span class="flex items-center gap-1.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>点击量</span>
+                                    <span class="flex items-center gap-1.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>消耗 ($)</span>
+                                </div>
+                            </div>
+                            <div class="h-64 sm:h-72 w-full">
+                                <canvas id="mainTrendChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-4 bg-[#111827] border border-[#1f2937] rounded-2xl p-4 md:p-5">
+                            <h3 class="text-sm font-bold text-white mb-1">热门国家消耗分布</h3>
+                            <p class="text-[11px] text-slate-400 mb-4">按当前周期消耗金额 (USD) 排序</p>
+                            <div class="h-64 sm:h-72 w-full">
+                                <canvas id="countryBarChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 表现最佳广告活动简表 -->
+                    <div class="bg-[#111827] border border-[#1f2937] rounded-2xl overflow-hidden">
+                        <div class="p-4 md:p-5 border-b border-[#1f2937] flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-white">表现最佳广告活动 (Top Campaigns)</h3>
+                            <button onclick="navigate('campaigns')" class="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1">
+                                查看全部 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs whitespace-nowrap">
+                                <thead class="bg-[#151d2e] text-slate-400 uppercase text-[11px]">
+                                    <tr>
+                                        <th class="px-4 py-3 font-medium">活动名称</th>
+                                        <th class="px-4 py-3 font-medium">格式</th>
+                                        <th class="px-4 py-3 font-medium">状态</th>
+                                        <th class="px-4 py-3 font-medium text-right">消耗</th>
+                                        <th class="px-4 py-3 font-medium text-right">转化</th>
+                                        <th class="px-4 py-3 font-medium text-right">eCPA</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashboard-top-campaigns" class="divide-y divide-[#1f2937]">
+                                    <!-- 由 JS 渲染 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2.2 广告活动与定向创建 (CAMPAIGNS) -->
+                <section id="view-campaigns" class="hidden space-y-4 animate-fade-in">
+                    <!-- 操作栏 -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#111827] border border-[#1f2937] rounded-2xl p-4">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div class="relative">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3 top-2.5"></i>
+                                <input id="campaign-search" oninput="renderCampaignsTable()" type="text" placeholder="搜索活动名称或 ID..." class="bg-[#0a0e17] border border-[#1f2937] rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 w-48 sm:w-56">
+                            </div>
+                            <select id="campaign-status-filter" onchange="renderCampaignsTable()" class="bg-[#0a0e17] border border-[#1f2937] rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-blue-500">
+                                <option value="all">全部状态</option>
+                                <option value="active">运行中</option>
+                                <option value="paused">已暂停</option>
+                                <option value="pending">审核中</option>
+                            </select>
+                            <span id="campaign-count-badge" class="text-[11px] text-slate-400 px-2.5 py-1 rounded-lg bg-[#151d2e]">共 0 个活动</span>
+                        </div>
+
+                        <button onclick="openCreateCampaignModal()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-lg shadow-blue-600/20 transition-all">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            新建广告活动
+                        </button>
+                    </div>
+
+                    <!-- 活动列表表格 -->
+                    <div class="bg-[#111827] border border-[#1f2937] rounded-2xl overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs whitespace-nowrap">
+                                <thead class="bg-[#151d2e] text-slate-400 uppercase text-[11px]">
+                                    <tr>
+                                        <th class="px-4 py-3 font-medium">开关</th>
+                                        <th class="px-4 py-3 font-medium">活动 ID / 名称</th>
+                                        <th class="px-4 py-3 font-medium">格式 / 定向</th>
+                                        <th class="px-4 py-3 font-medium text-right">预算</th>
+                                        <th class="px-4 py-3 font-medium text-right">出价</th>
+                                        <th class="px-4 py-3 font-medium text-right">已消耗</th>
+                                        <th class="px-4 py-3 font-medium text-right">转化</th>
+                                        <th class="px-4 py-3 font-medium text-right">eCPA</th>
+                                        <th class="px-4 py-3 font-medium text-center">操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="campaigns-table-body" class="divide-y divide-[#1f2937]">
+                                    <!-- 由 JS 渲染 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2.3 历史订单详情 (ORDERS) -->
+                <section id="view-orders" class="hidden space-y-4 animate-fade-in">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#111827] border border-[#1f2937] rounded-2xl p-4">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div class="relative">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3 top-2.5"></i>
+                                <input id="order-search" oninput="renderOrdersTable()" type="text" placeholder="搜索订单号或活动名称..." class="bg-[#0a0e17] border border-[#1f2937] rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 w-52">
+                            </div>
+                            <select id="order-status-filter" onchange="renderOrdersTable()" class="bg-[#0a0e17] border border-[#1f2937] rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-blue-500">
+                                <option value="all">全部状态</option>
+                                <option value="completed">已完成</option>
+                                <option value="settled">已结算</option>
+                                <option value="refunded">部分退款</option>
+                            </select>
+                        </div>
+                        <button onclick="exportOrdersCSV()" class="px-3.5 py-2 rounded-xl bg-[#151d2e] hover:bg-[#1f2937] border border-[#374151] text-slate-200 text-xs font-medium flex items-center justify-center gap-1.5">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                            导出全部订单 CSV
+                        </button>
+                    </div>
+
+                    <div class="bg-[#111827] border border-[#1f2937] rounded-2xl overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs whitespace-nowrap">
+                                <thead class="bg-[#151d2e] text-slate-400 uppercase text-[11px]">
+                                    <tr>
+                                        <th class="px-4 py-3 font-medium">订单号</th>
+                                        <th class="px-4 py-3 font-medium">活动名称</th>
+                                        <th class="px-4 py-3 font-medium">投放周期</th>
+                                        <th class="px-4 py-3 font-medium">目标国家</th>
+                                        <th class="px-4 py-3 font-medium text-right">总消耗</th>
+                                        <th class="px-4 py-3 font-medium text-right">展示 / 点击</th>
+                                        <th class="px-4 py-3 font-medium text-right">转化</th>
+                                        <th class="px-4 py-3 font-medium">状态</th>
+                                        <th class="px-4 py-3 font-medium text-center">操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="orders-table-body" class="divide-y divide-[#1f2937]">
+                                    <!-- 由 JS 渲染 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2.4 财务与扣费记录 (BILLING) -->
+                <section id="view-billing" class="hidden space-y-5 animate-fade-in">
+                    <!-- 余额总览卡片 -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-gradient-to-br from-blue-600/20 to-[#111827] border border-blue-500/30 rounded-2xl p-5">
+                            <div class="flex items-center justify-between text-xs text-blue-300">
+                                <span>可用账户余额</span>
+                                <i data-lucide="wallet" class="w-4 h-4"></i>
+                            </div>
+                            <div id="billing-available-balance" class="text-2xl font-mono font-extrabold text-white mt-2">$12,480.50</div>
+                            <button onclick="openTopUpModal()" class="mt-3 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold">
+                                + 立即充值
+                            </button>
+                        </div>
+                        <div class="bg-[#111827] border border-[#1f2937] rounded-2xl p-5">
+                            <div class="flex items-center justify-between text-xs text-slate-400">
+                                <span>冻结预扣金额</span>
+                                <i data-lucide="lock" class="w-4 h-4"></i>
+                            </div>
+                            <div class="text-2xl font-mono font-bold text-white mt-2">$1,250.00</div>
+                            <p class="text-[11px] text-slate-500 mt-2">用于活跃广告活动实时竞价保障</p>
+                        </div>
+                        <div class="bg-[#111827] border border-[#1f2937] rounded-2xl p-5">
+                            <div class="flex items-center justify-between text-xs text-slate-400">
+                                <span>本月累计消耗</span>
+                                <i data-lucide="trending-up" class="w-4 h-4 text-emerald-400"></i>
+                            </div>
+                            <div id="billing-monthly-spend" class="text-2xl font-mono font-bold text-white mt-2">$28,640.20</div>
+                            <p class="text-[11px] text-emerald-400 mt-2">较上月 +14.2%</p>
+                        </div>
+                        <div class="bg-[#111827] border border-[#1f2937] rounded-2xl p-5">
+                            <div class="flex items-center justify-between text-xs text-slate-400">
+                                <span>自动续费阈值设置</span>
+                                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                            </div>
+                            <div class="flex items-center gap-2 mt-2">
+                                <span class="text-xs text-slate-400">低于 $</span>
+                                <input id="auto-recharge-threshold" type="number" value="500" class="w-20 bg-[#0a0e17] border border-[#1f2937] rounded-lg px-2 py-1 text-xs font-mono text-white">
+                                <button onclick="showToast('已保存自动续费提醒阈值')" class="px-2.5 py-1 rounded-lg bg-[#151d2e] border border-[#374151] text-xs text-blue-400">保存</button>
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-2">启用邮件与 Telegram 低余额告警</p>
+                        </div>
+                    </div>
+
+                    <!-- 交易与扣费流水表 -->
+                    <div class="bg-[#111827] border border-[#1f2937] rounded-2xl overflow-hidden">
+                        <div class="p-4 border-b border-[#1f2937] flex flex-wrap items-center justify-between gap-3">
+                            <h3 class="text-sm font-bold text-white">扣费与交易流水记录</h3>
+                            <div class="flex items-center gap-2">
+                                <select id="billing-type-filter" onchange="renderBillingTable()" class="bg-[#0a0e17] border border-[#1f2937] rounded-lg px-2.5 py-1.5 text-xs text-slate-200">
+                                    <option value="all">全部类型</option>
+                                    <option value="deduction">广告扣费</option>
+                                    <option value="topup">账户充值</option>
+                                    <option value="refund">退款返还</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs whitespace-nowrap">
+                                <thead class="bg-[#151d2e] text-slate-400 uppercase text-[11px]">
+                                    <tr>
+                                        <th class="px-4 py-3 font-medium">时间</th>
+                                        <th class="px-4 py-3 font-medium">订单 / 流水号</th>
+                                        <th class="px-4 py-3 font-medium">类型</th>
+                                        <th class="px-4 py-3 font-medium">关联活动 / 方式</th>
+                                        <th class="px-4 py-3 font-medium text-right">金额 (USD)</th>
+                                        <th class="px-4 py-3 font-medium text-right">交易后余额</th>
+                                        <th class="px-4 py-3 font-medium">状态</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="billing-table-body" class="divide-y divide-[#1f2937]">
+                                    <!-- 由 JS 渲染 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <!-- 移动端底部导航栏 -->
+        <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 h-16 glass-panel border-t border-[#1f2937] flex items-center justify-around px-2">
+            <button onclick="navigate('dashboard')" data-nav="dashboard" class="mob-nav-btn flex flex-col items-center justify-center gap-1 text-slate-400">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium">总览</span>
+            </button>
+            <button onclick="navigate('campaigns')" data-nav="campaigns" class="mob-nav-btn flex flex-col items-center justify-center gap-1 text-slate-400">
+                <i data-lucide="megaphone" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium">活动</span>
+            </button>
+            <button onclick="navigate('orders')" data-nav="orders" class="mob-nav-btn flex flex-col items-center justify-center gap-1 text-slate-400">
+                <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium">订单</span>
+            </button>
+            <button onclick="navigate('billing')" data-nav="billing" class="mob-nav-btn flex flex-col items-center justify-center gap-1 text-slate-400">
+                <i data-lucide="wallet" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium">财务</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- ==================== 3. 新建广告活动弹窗 (CREATE CAMPAIGN MODAL) ==================== -->
+    <div id="create-campaign-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm">
+        <div class="w-full max-w-2xl bg-[#111827] border border-[#1f2937] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+            <!-- Header -->
+            <div class="px-5 py-4 border-b border-[#1f2937] flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-bold text-white">新建广告活动 (Create Campaign)</h3>
+                    <p class="text-[11px] text-slate-400">自定义广告格式、国家地域定向与智能竞价幅度</p>
+                </div>
+                <button onclick="closeCreateCampaignModal()" class="p-1.5 rounded-lg bg-[#151d2e] text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+
+            <!-- Stepper -->
+            <div class="px-5 py-3 bg-[#151d2e] border-b border-[#1f2937] grid grid-cols-4 gap-2 text-[11px]">
+                <div id="step-ind-1" class="font-semibold text-blue-400">1. 基本信息</div>
+                <div id="step-ind-2" class="text-slate-500">2. 地域定向</div>
+                <div id="step-ind-3" class="text-slate-500">3. 设备与网络</div>
+                <div id="step-ind-4" class="text-slate-500">4. 竞价出价</div>
+            </div>
+
+            <!-- Form Body -->
+            <div class="p-5 overflow-y-auto flex-1 space-y-4">
+                <!-- Step 1: 基本信息 -->
+                <div id="campaign-step-1" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">广告活动名称</label>
+                        <input id="new-camp-name" type="text" placeholder="例如：JP_iOS_Game_Push_Q1" class="w-full bg-[#0a0e17] border border-[#1f2937] rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1.5">广告格式</label>
+                            <select id="new-camp-format" class="w-full bg-[#0a0e17] border border-[#1f2937] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
+                                <option value="Push">Push 通知广告</option>
+                                <option value="Native">Native 原生广告</option>
+                                <option value="Popunder">Popunder 弹窗广告</option>
+                                <option value="Interstitial">Interstitial 插屏广告</option>
+                                <option value="In-Stream Video">In-Stream 视频贴片</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1.5">预算模式与金额 (USD)</label>
+                            <div class="flex gap-2">
+                                <select id="new-camp-budget-type" onchange="updatePaymentSummary()" class="bg-[#0a0e17] border border-[#1f2937] rounded-xl px-2.5 py-2.5 text-xs text-white">
+                                    <option value="日预算">日预算</option>
+                                    <option value="总预算">总预算</option>
+                                </select>
+                                <input id="new-camp-budget" type="number" value="500" min="20" oninput="updatePaymentSummary()" class="flex-1 bg-[#0a0e17] border border-[#1f2937] rounded-xl px-3 py-2.5 text-sm font-mono text-white focus:outline-none focus:border-blue-500">
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">投放天数</label>
+                        <input id="new-camp-days" type="number" value="7" min="1" max="365" oninput="updatePaymentSummary()" class="w-full bg-[#0a0e17] border border-[#1f2937] rounded-xl px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">落地页 URL (Landing Page)</label>
+                        <input id="new-camp-url" type="url" value="https://offer.example-landing.com/promo?sub={clickid}" class="w-full bg-[#0a0e17] border border-[#1f2937] rounded-xl px-3.5 py-2.5 text-xs font-mono text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                </div>
+
+                <!-- Step 2: 地域与国家定向 -->
+                <div id="campaign-step-2" class="hidden space-y-4">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-medium text-slate-300">选择目标国家 / 地区 (可多选)</label>
+                        <span id="est-traffic-badge" class="text-xs font-mono text-emerald-400">预估日流量: 4.2M 展示</span>
+                    </div>
+                    <div class="flex flex-wrap gap-2" id="geo-chips-container">
+                        <!-- JS 渲染国家标签 -->
+                    </div>
+                </div>
+
+                <!-- Step 3: 设备与网络定向 -->
+                <div id="campaign-step-3" class="hidden space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-2">设备类型</label>
+                            <div class="flex flex-wrap gap-2">
+                                <label class="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#0a0e17] border border-[#1f2937] text-xs cursor-pointer"><input type="checkbox" checked class="accent-blue-500"> 移动端 (Mobile)</label>
+                                <label class="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#0a0e17] border border-[#1f2937] text-xs cursor-pointer"><input type="checkbox" checked class="accent-blue-500"> 桌面端 (Desktop)</label>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-2">操作系统 (OS)</label>
+                            <div class="flex flex-wrap gap-2">
+                                <label class="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#0a0e17] border border-[#1f2937] text-xs cursor-pointer"><input type="checkbox" checked class="accent-blue-500"> iOS</label>
+                                <label class="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#0a0e17] border border-[#1f2937] text-xs cursor-pointer"><input type="checkbox" checked class="accent-blue-500"> Android</label>
+                                <label class="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#0a0e17] border border-[#1f2937] text-xs cursor-pointer"><input type="checkbox" class="accent-blue-500"> Windows/Mac</label>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-2">浏览器</label>
+                            <select class="w-full bg-[#0a0e17] border border-[#1f2937] rounded-xl px-3 py-2 text-xs text-white">
+                                <option>全部主流浏览器 (Chrome / Safari / Edge)</option>
+                                <option>仅 Safari</option>
+                                <option>仅 Chrome</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-2">网络 / 运营商</label>
+                            <select class="w-full bg-[#0a0e17] border border-[#1f2937] rounded-xl px-3 py-2 text-xs text-white">
+                                <option>Wi-Fi + 4G/5G 移动流量</option>
+                                <option>仅 Wi-Fi 环境</option>
+                                <option>仅蜂窝移动网络</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 4: 竞价与出价幅度 -->
+                <div id="campaign-step-4" class="hidden space-y-5">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">出价模式</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" onclick="setBidModel('CPM')" id="bid-btn-CPM" class="py-2 rounded-xl text-xs font-bold border border-blue-500 bg-blue-500/15 text-blue-400">CPM (千次展示)</button>
+                            <button type="button" onclick="setBidModel('CPC')" id="bid-btn-CPC" class="py-2 rounded-xl text-xs font-bold border border-[#1f2937] bg-[#0a0e17] text-slate-400">CPC (单次点击)</button>
+                            <button type="button" onclick="setBidModel('Smart CPA')" id="bid-btn-CPA" class="py-2 rounded-xl text-xs font-bold border border-[#1f2937] bg-[#0a0e17] text-slate-400">Smart CPA</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-[#0a0e17] border border-[#1f2937] rounded-2xl p-4 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-slate-300 font-medium">自定义竞价出价 (USD)</span>
+                            <span id="bid-display" class="text-xl font-mono font-extrabold text-blue-400">$2.40</span>
+                        </div>
+                        <input id="bid-slider" type="range" min="0.50" max="8.00" step="0.10" value="2.40" oninput="updateBidSlider()">
+                        <div class="flex justify-between text-[11px] text-slate-500 font-mono">
+                            <span>最低建议: $0.80</span>
+                            <span>均价: $2.20</span>
+                            <span>头部竞价: $5.50</span>
+                        </div>
+                        <div class="pt-3 border-t border-[#1f2937] flex items-center justify-between">
+                            <span class="text-xs text-slate-400">实时预估获量份额 (Estimated Win Rate)</span>
+                            <span id="win-rate-display" class="text-sm font-mono font-bold text-emerald-400">68%</span>
+                        </div>
+                    </div>
+                    <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-4">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="text-slate-300">预计应付金额</span>
+                            <span id="campaign-payment-summary" class="font-mono font-bold text-emerald-400">$3,500.00</span>
+                        </div>
+                        <div id="campaign-payment-detail" class="text-[11px] text-slate-400 mt-1.5">日预算 $500 × 7 天</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="px-5 py-3.5 border-t border-[#1f2937] bg-[#151d2e] flex items-center justify-between">
+                <button id="step-prev-btn" onclick="changeCampaignStep(-1)" class="px-4 py-2 rounded-xl bg-[#111827] border border-[#374151] text-xs font-medium text-slate-300 hidden">上一步</button>
+                <div class="flex-1"></div>
+                <button id="step-next-btn" onclick="changeCampaignStep(1)" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white">下一步</button>
+                <button id="step-submit-btn" onclick="submitNewCampaign()" class="hidden px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs font-bold text-[#0a0e17]">立即创建并提交</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 4. 历史订单详情侧滑抽屉 (ORDER DETAIL DRAWER) ==================== -->
+    <div id="order-detail-drawer" class="fixed inset-0 z-50 hidden">
+        <div onclick="closeOrderDrawer()" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+        <div class="absolute right-0 top-0 bottom-0 w-full max-w-lg bg-[#111827] border-l border-[#1f2937] flex flex-col shadow-2xl animate-slide-in">
+            <div class="px-5 py-4 border-b border-[#1f2937] flex items-center justify-between">
+                <div>
+                    <span id="drawer-order-id" class="text-[11px] font-mono text-blue-400">ORD-202701-001</span>
+                    <h3 id="drawer-order-title" class="text-base font-bold text-white">订单详情</h3>
+                </div>
+                <button onclick="closeOrderDrawer()" class="p-1.5 rounded-lg bg-[#151d2e] text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div id="drawer-order-body" class="p-5 overflow-y-auto flex-1 space-y-5">
+                <!-- JS 动态填充 -->
+            </div>
+            <div class="px-5 py-3.5 border-t border-[#1f2937] bg-[#151d2e] flex justify-end gap-2">
+                <button onclick="exportSingleOrderCSV()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold flex items-center gap-1.5">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i> 导出此订单 CSV
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 6. 移动端订单数据助手 ==================== -->
+    <div id="cheat-overlay" onclick="if (event.target === this) closeCheatOverlay()" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="w-full max-w-md max-h-[86vh] bg-[#111827] border border-blue-500/30 rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+            <div class="px-5 py-4 border-b border-[#1f2937] flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-bold text-white">Order Data Console</h3>
+                    <p class="text-[11px] text-slate-400 mt-1">Select an order to edit impressions and clicks</p>
+                </div>
+                <button type="button" onclick="closeCheatOverlay()" class="p-1.5 rounded-lg bg-[#151d2e] text-slate-400 hover:text-white">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="p-5 overflow-y-auto space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-2">Order ID</label>
+                    <select id="cheat-order-select" onchange="loadCheatOrder()" class="w-full bg-[#0a0e17] border border-[#1f2937] rounded-xl px-3 py-2.5 text-xs text-white">
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Impressions</label>
+                        <input id="cheat-impressions" type="number" min="0" step="1" class="w-full bg-[#0a0e17] border border-[#1f2937] rounded-xl px-3 py-2.5 text-sm font-mono text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Clicks</label>
+                        <input id="cheat-clicks" type="number" min="0" step="1" class="w-full bg-[#0a0e17] border border-[#1f2937] rounded-xl px-3 py-2.5 text-sm font-mono text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                </div>
+                <button type="button" onclick="saveCheatOrder()" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold transition-colors">
+                    Save to Browser Database
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 5. 账户充值弹窗 (TOP-UP MODAL) ==================== -->
+    <div id="topup-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="w-full max-w-md bg-[#111827] border border-[#1f2937] rounded-2xl p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-5">
+                <h3 class="text-base font-bold text-white">账户快速充值 (Add Funds)</h3>
+                <button onclick="closeTopUpModal()" class="p-1.5 rounded-lg bg-[#151d2e] text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs text-slate-400 mb-2">选择支付方式</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="selectPayMethod('USDT (TRC20)')" class="pay-method-btn py-2.5 px-2 rounded-xl text-[11px] font-bold border border-emerald-500 bg-emerald-500/15 text-emerald-400">USDT TRC20</button>
+                        <button onclick="selectPayMethod('信用卡 (Visa/MC)')" class="pay-method-btn py-2.5 px-2 rounded-xl text-[11px] font-bold border border-[#1f2937] bg-[#0a0e17] text-slate-400">信用卡</button>
+                        <button onclick="selectPayMethod('Wire Transfer')" class="pay-method-btn py-2.5 px-2 rounded-xl text-[11px] font-bold border border-[#1f2937] bg-[#0a0e17] text-slate-400">电汇 Wire</button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-2">充值金额 (USD)</label>
+                    <div class="grid grid-cols-4 gap-2 mb-2">
+                        <button onclick="document.getElementById('topup-amount').value=500" class="py-1.5 rounded-lg bg-[#151d2e] text-xs text-slate-200 hover:bg-[#1f2937]">$500</button>
+                        <button onclick="document.getElementById('topup-amount').value=1000" class="py-1.5 rounded-lg bg-[#151d2e] text-xs text-slate-200 hover:bg-[#1f2937]">$1,000</button>
+                        <button onclick="document.getElementById('topup-amount').value=3000" class="py-1.5 rounded-lg bg-[#151d2e] text-xs text-slate-200 hover:bg-[#1f2937]">$3,000</button>
+                        <button onclick="document.getElementById('topup-amount').value=5000" class="py-1.5 rounded-lg bg-[#151d2e] text-xs text-slate-200 hover:bg-[#1f2937]">$5,000</button>
+                    </div>
+                    <input id="topup-amount" type="number" value="1000" min="50" class="w-full bg-[#0a0e17] border border-[#1f2937] rounded-xl px-4 py-2.5 text-lg font-mono font-bold text-white focus:outline-none focus:border-emerald-500">
+                </div>
+                <button onclick="confirmTopUp()" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#0a0e17] font-bold text-sm transition-colors">
+                    确认模拟充值并即时到账
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 全局 Toast -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 rounded-xl bg-[#151d2e] border border-blue-500/40 text-xs font-medium text-white shadow-2xl opacity-0 pointer-events-none transition-all duration-300">
+        通知
+    </div>
+
+    <script>
+        // ==================== 全局状态与模拟数据 ====================
+        const state = {
+            currentView: 'dashboard',
+            dateRange: '7d',
+            balance: 12480.50,
+            monthlySpend: 28640.20,
+            payMethod: 'USDT (TRC20)',
+            campaignStep: 1,
+            bidModel: 'CPM',
+            selectedGeos: ['US', 'JP'],
+            activeOrderDetail: null,
+            campaigns: [
+                { id: 'CMP-8041', name: 'JP_iOS_Game_Push_Q1', format: 'Push', geos: ['JP'], status: 'active', budget: 1200, bid: 2.80, bidType: 'CPM', spend: 842.30, conversions: 215, impressions: 300820, clicks: 14120 },
+                { id: 'CMP-8038', name: 'US_Ecom_Native_Retarget', format: 'Native', geos: ['US', 'GB'], status: 'active', budget: 3500, bid: 0.45, bidType: 'CPC', spend: 2190.50, conversions: 412, impressions: 482000, clicks: 4867 },
+                { id: 'CMP-8035', name: 'DE_VPN_Popunder_Mobile', format: 'Popunder', geos: ['DE'], status: 'paused', budget: 800, bid: 1.90, bidType: 'CPM', spend: 410.00, conversions: 64, impressions: 215780, clicks: 0 },
+                { id: 'CMP-8031', name: 'SEA_Crypto_Interstitial', format: 'Interstitial', geos: ['SEA', 'IN'], status: 'active', budget: 2000, bid: 3.40, bidType: 'CPM', spend: 1580.40, conversions: 190, impressions: 464820, clicks: 28340 },
+                { id: 'CMP-8029', name: 'BR_Stream_Video_InStream', format: 'In-Stream Video', geos: ['BR'], status: 'pending', budget: 1500, bid: 4.10, bidType: 'CPM', spend: 0, conversions: 0, impressions: 0, clicks: 0 },
+            ],
+            orders: [
+                { id: 'ORD-202612-881', name: 'US_Holiday_Push_Blast', period: '2026-12-01 ~ 2026-12-25', geos: 'US, CA', spend: 8420.00, impressions: 3120000, clicks: 142000, conversions: 1840, status: 'completed', format: 'Push' },
+                { id: 'ORD-202612-864', name: 'JP_Mobile_RPG_Launch', period: '2026-12-10 ~ 2026-12-28', geos: 'JP', spend: 6150.40, impressions: 1840000, clicks: 94200, conversions: 1120, status: 'settled', format: 'Interstitial' },
+                { id: 'ORD-202611-790', name: 'EU_BlackFriday_Native', period: '2026-11-18 ~ 2026-11-30', geos: 'DE, GB, FR', spend: 4890.20, impressions: 2210000, clicks: 68100, conversions: 740, status: 'settled', format: 'Native' },
+                { id: 'ORD-202611-742', name: 'BR_App_Install_Pop', period: '2026-11-01 ~ 2026-11-15', geos: 'BR, MX', spend: 1920.00, impressions: 1480000, clicks: 0, conversions: 210, status: 'refunded', format: 'Popunder' },
+            ],
+            transactions: [
+                { time: '2027-01-01 18:22', id: 'TXN-994012', type: 'deduction', desc: 'CMP-8041 JP_iOS_Game_Push_Q1', amount: -245.50, balance: 12480.50, status: '已完成' },
+                { time: '2027-01-01 14:10', id: 'TXN-993988', type: 'topup', desc: 'USDT (TRC20) 自动入账', amount: 3000.00, balance: 12726.00, status: '已完成' },
+                { time: '2026-12-31 23:55', id: 'TXN-993810', type: 'deduction', desc: 'CMP-8038 US_Ecom_Native_Retarget', amount: -612.30, balance: 9726.00, status: '已完成' },
+                { time: '2026-12-30 16:40', id: 'TXN-993501', type: 'refund', desc: 'ORD-202611-742 无效流量反作弊返还', amount: 118.40, balance: 10338.30, status: '已返还' },
+                { time: '2026-12-29 09:15', id: 'TXN-993220', type: 'deduction', desc: 'CMP-8031 SEA_Crypto_Interstitial', amount: -480.00, balance: 10219.90, status: '已完成' },
+            ]
+        };
+
+        const nexusDbKey = 'nexusad_browser_db_v1';
+
+        function saveNexusDatabase() {
+            try {
+                localStorage.setItem(nexusDbKey, JSON.stringify({
+                    balance: state.balance,
+                    monthlySpend: state.monthlySpend,
+                    payMethod: state.payMethod,
+                    campaigns: state.campaigns,
+                    orders: state.orders,
+                    transactions: state.transactions
+                }));
+            } catch (error) {
+                showToast('浏览器数据库保存失败');
+            }
+        }
+
+        function restoreNexusDatabase() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(nexusDbKey));
+                if (!saved) return;
+                if (Number.isFinite(saved.balance)) state.balance = saved.balance;
+                if (Number.isFinite(saved.monthlySpend)) state.monthlySpend = saved.monthlySpend;
+                if (typeof saved.payMethod === 'string') state.payMethod = saved.payMethod;
+                if (Array.isArray(saved.campaigns)) state.campaigns = saved.campaigns;
+                if (Array.isArray(saved.orders)) state.orders = saved.orders;
+                if (Array.isArray(saved.transactions)) state.transactions = saved.transactions;
+            } catch (error) {
+                localStorage.removeItem(nexusDbKey);
+            }
+        }
+
+        restoreNexusDatabase();
+
+        const geoOptions = [
+            { code: 'US', label: '美国 (US)', traffic: 1.8 },
+            { code: 'JP', label: '日本 (JP)', traffic: 1.2 },
+            { code: 'DE', label: '德国 (DE)', traffic: 0.9 },
+            { code: 'GB', label: '英国 (GB)', traffic: 0.8 },
+            { code: 'BR', label: '巴西 (BR)', traffic: 1.5 },
+            { code: 'KR', label: '韩国 (KR)', traffic: 1.1 },
+            { code: 'SG', label: '新加坡 (SG)', traffic: 0.7 },
+            { code: 'MY', label: '马来西亚 (MY)', traffic: 0.9 },
+            { code: 'SA', label: '沙特阿拉伯 (SA)', traffic: 0.8 },
+            { code: 'AE', label: '阿联酋 (AE)', traffic: 0.7 },
+            { code: 'QA', label: '卡塔尔 (QA)', traffic: 0.4 },
+            { code: 'KW', label: '科威特 (KW)', traffic: 0.4 },
+            { code: 'BH', label: '巴林 (BH)', traffic: 0.3 },
+            { code: 'OM', label: '阿曼 (OM)', traffic: 0.3 },
+            { code: 'JO', label: '约旦 (JO)', traffic: 0.3 },
+            { code: 'IL', label: '以色列 (IL)', traffic: 0.5 },
+            { code: 'TR', label: '土耳其 (TR)', traffic: 1.0 },
+            { code: 'EG', label: '埃及 (EG)', traffic: 0.9 },
+            { code: 'IN', label: '印度 (IN)', traffic: 2.1 },
+            { code: 'SEA', label: '东南亚 (SEA)', traffic: 1.6 },
+        ];
+
+        const dashboardDataByRange = {
+            today: {
+                kpis: [
+                    { label: '展示量 (Impressions)', value: '1,248,500', trend: '+12.4%', up: true },
+                    { label: '点击量 (Clicks)', value: '42,310', trend: '+9.8%', up: true },
+                    { label: '平均 CTR', value: '3.39%', trend: '-0.2%', up: false },
+                    { label: '总消耗 (Spend)', value: '$1,420.80', trend: '+11.1%', up: true },
+                    { label: '平均 eCPM / CPC', value: '$1.14 / $0.03', trend: '+4.5%', up: true },
+                ],
+                labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'],
+                impressions: [120, 95, 180, 260, 310, 283],
+                clicks: [4.1, 3.2, 6.4, 8.9, 10.6, 9.1],
+                spend: [140, 110, 210, 295, 355, 310],
+                countries: { labels: ['US', 'JP', 'DE', 'SEA', 'BR'], values: [520, 380, 210, 190, 120] }
+            },
+            '7d': {
+                kpis: [
+                    { label: '展示量 (Impressions)', value: '8,942,100', trend: '+18.6%', up: true },
+                    { label: '点击量 (Clicks)', value: '312,480', trend: '+14.2%', up: true },
+                    { label: '平均 CTR', value: '3.49%', trend: '+0.4%', up: true },
+                    { label: '总消耗 (Spend)', value: '$9,842.50', trend: '+16.8%', up: true },
+                    { label: '平均 eCPM / CPC', value: '$1.10 / $0.03', trend: '-1.8%', up: true },
+                ],
+                labels: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
+                impressions: [1050, 1180, 1240, 1390, 1480, 1320, 1282],
+                clicks: [36, 41, 44, 49, 52, 46, 44.5],
+                spend: [1150, 1290, 1360, 1520, 1640, 1460, 1422],
+                countries: { labels: ['US', 'JP', 'DE', 'SEA', 'BR'], values: [3420, 2580, 1620, 1310, 912] }
+            },
+            '30d': {
+                kpis: [
+                    { label: '展示量 (Impressions)', value: '36,410,000', trend: '+24.1%', up: true },
+                    { label: '点击量 (Clicks)', value: '1,294,000', trend: '+21.5%', up: true },
+                    { label: '平均 CTR', value: '3.55%', trend: '+0.8%', up: true },
+                    { label: '总消耗 (Spend)', value: '$28,640.20', trend: '+14.2%', up: true },
+                    { label: '平均 eCPM / CPC', value: '$0.79 / $0.02', trend: '-3.1%', up: true },
+                ],
+                labels: ['第1周', '第2周', '第3周', '第4周'],
+                impressions: [8100, 8950, 9420, 9940],
+                clicks: [285, 318, 336, 355],
+                spend: [6420, 7010, 7450, 7760],
+                countries: { labels: ['US', 'JP', 'DE', 'SEA', 'BR'], values: [9840, 7620, 4810, 3920, 2450] }
+            }
+        };
+
+        let mainChartInstance = null;
+        let countryChartInstance = null;
+
+        // ==================== 登录与认证逻辑 ====================
+        function handleLoginSubmit(e) {
+            e.preventDefault();
+            enterApp();
+            showToast('登录成功');
+        }
+        function toggleAuthMode(mode) {
+            const heading = document.getElementById('auth-heading');
+            const sub = document.getElementById('auth-subheading');
+            const btn = document.getElementById('auth-submit-btn');
+            if (mode === 'register') {
+                heading.textContent = '注册广告主账户';
+                sub.textContent = '30秒开通全球程序化投流权限';
+                btn.textContent = '提交注册并进入后台';
+            } else if (mode === 'forgot') {
+                showToast('已向您的工作邮箱发送密码重置链接（演示）');
+            }
+        }
+        function enterApp() {
+            document.getElementById('view-login').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+            navigate('dashboard');
+            lucide.createIcons();
+        }
+        function handleLogout() {
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('view-login').classList.remove('hidden');
+            showToast('已安全退出登录');
+        }
+
+        // ==================== 路由导航 ====================
+        const viewTitles = {
+            dashboard: 'Overview',
+            campaigns: 'Campaigns',
+            orders: 'Orders',
+            billing: 'Billing'
+        };
+
+        function navigate(view) {
+            state.currentView = view;
+            document.getElementById('page-title').textContent = viewTitles[view] || 'NexusAd';
+
+            ['dashboard', 'campaigns', 'orders', 'billing'].forEach(v => {
+                document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+            });
+
+            // 高亮桌面侧栏与移动端底栏
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const active = btn.dataset.nav === view;
+                btn.className = active
+                    ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-blue-600/15 text-blue-400 border border-blue-500/25'
+                    : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:bg-[#151d2e] hover:text-slate-200 border border-transparent';
+            });
+            document.querySelectorAll('.mob-nav-btn').forEach(btn => {
+                const active = btn.dataset.nav === view;
+                btn.className = active
+                    ? 'mob-nav-btn flex flex-col items-center justify-center gap-1 text-blue-400'
+                    : 'mob-nav-btn flex flex-col items-center justify-center gap-1 text-slate-400';
+            });
+
+            updateBalanceUI();
+            if (view === 'dashboard') renderDashboard();
+            if (view === 'campaigns') renderCampaignsTable();
+            if (view === 'orders') renderOrdersTable();
+            if (view === 'billing') renderBillingTable();
+            lucide.createIcons();
+        }
+
+        function updateBalanceUI() {
+            const formatted = '$' + state.balance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('topbar-balance').textContent = formatted;
+            document.getElementById('billing-available-balance').textContent = formatted;
+        }
+
+        // ==================== 数据总览渲染 ====================
+        function handleDateRangeChange(range) {
+            state.dateRange = range;
+            renderDashboard();
+        }
+
+        function renderDashboard() {
+            const data = dashboardDataByRange[state.dateRange];
+            // KPI
+            document.getElementById('kpi-container').innerHTML = data.kpis.map(k => `
+                <div class="kpi-card bg-[#111827] border border-[#1f2937] rounded-2xl p-4 hover:border-blue-500/30 transition-colors">
+                    <div class="text-[11px] text-slate-400">${k.label}</div>
+                    <div class="text-lg sm:text-xl font-bold text-white mt-1.5 font-mono tracking-tight">${k.value}</div>
+                    <div class="text-[11px] mt-1 font-medium ${k.up ? 'text-emerald-400' : 'text-red-400'}">${k.trend} <span class="text-slate-500 font-normal">较上期</span></div>
+                </div>
+            `).join('');
+
+            // Main Trend Chart
+            const ctx1 = document.getElementById('mainTrendChart').getContext('2d');
+            if (mainChartInstance) mainChartInstance.destroy();
+            mainChartInstance = new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: data.labels,
+                    datasets: [
+                        { label: '展示量 (K)', data: data.impressions, borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,0.12)', fill: true, tension: 0.38 },
+                        { label: '点击量 (K)', data: data.clicks, borderColor: '#10b981', backgroundColor: 'transparent', tension: 0.38 },
+                        { label: '消耗 ($)', data: data.spend, borderColor: '#a855f7', backgroundColor: 'transparent', borderDash: [4, 4], tension: 0.38 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { color: '#1f2937' }, ticks: { color: '#9ca3af', font: { size: 11 } } },
+                        y: { grid: { color: '#1f2937' }, ticks: { color: '#9ca3af', font: { size: 11 } } }
+                    }
+                }
+            });
+
+            // Country Bar Chart
+            const ctx2 = document.getElementById('countryBarChart').getContext('2d');
+            if (countryChartInstance) countryChartInstance.destroy();
+            countryChartInstance = new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: data.countries.labels,
+                    datasets: [{
+                        label: '消耗 ($)',
+                        data: data.countries.values,
+                        backgroundColor: ['#3b82f6', '#10b981', '#6366f1', '#06b6d4', '#8b5cf6'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { color: '#1f2937' }, ticks: { color: '#9ca3af', font: { size: 11 } } },
+                        y: { grid: { display: false }, ticks: { color: '#e5e7eb', font: { size: 12, weight: 'bold' } } }
+                    }
+                }
+            });
+
+            // Top Campaigns Mini Table
+            document.getElementById('dashboard-top-campaigns').innerHTML = state.campaigns.slice(0, 4).map(c => {
+                const ecpa = c.conversions > 0 ? '$' + (c.spend / c.conversions).toFixed(2) : '-';
+                return `
+                    <tr class="hover:bg-[#151d2e]/60 transition-colors">
+                        <td class="px-4 py-3 font-medium text-white">${c.name}</td>
+                        <td class="px-4 py-3 text-slate-400">${c.format}</td>
+                        <td class="px-4 py-3">${statusBadge(c.status)}</td>
+                        <td class="px-4 py-3 text-right font-mono text-slate-200">$${c.spend.toFixed(2)}</td>
+                        <td class="px-4 py-3 text-right font-mono text-emerald-400">${c.conversions}</td>
+                        <td class="px-4 py-3 text-right font-mono text-slate-300">${ecpa}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function statusBadge(status) {
+            if (status === 'active') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">运行中</span>';
+            if (status === 'paused') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-500/15 text-slate-400 border border-slate-500/25">已暂停</span>';
+            if (status === 'pending') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/25">审核中</span>';
+            if (status === 'completed') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">已完成</span>';
+            if (status === 'settled') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/15 text-blue-400 border border-blue-500/25">已结算</span>';
+            return '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-purple-500/15 text-purple-400 border border-purple-500/25">部分退款</span>';
+        }
+
+        // ==================== 广告活动列表与控制 ====================
+        function renderCampaignsTable() {
+            const q = (document.getElementById('campaign-search').value || '').toLowerCase();
+            const f = document.getElementById('campaign-status-filter').value;
+            const list = state.campaigns.filter(c => {
+                const matchText = c.name.toLowerCase().includes(q) || c.id.toLowerCase().includes(q);
+                const matchStatus = f === 'all' || c.status === f;
+                return matchText && matchStatus;
+            });
+
+            document.getElementById('campaign-count-badge').textContent = `共 ${list.length} 个活动`;
+
+            document.getElementById('campaigns-table-body').innerHTML = list.map(c => {
+                const isChecked = c.status === 'active' ? 'checked' : '';
+                const ecpa = c.conversions > 0 ? '$' + (c.spend / c.conversions).toFixed(2) : '-';
+                return `
+                    <tr class="hover:bg-[#151d2e]/60 transition-colors">
+                        <td class="px-4 py-3">
+                            <div class="relative inline-block w-9 align-middle select-none">
+                                <input type="checkbox" ${isChecked} onchange="toggleCampaignStatus('${c.id}')" class="toggle-checkbox absolute block w-4 h-4 rounded-full bg-white border-2 border-slate-400 appearance-none cursor-pointer transition-all duration-200 top-0.5 left-0.5"/>
+                                <label class="toggle-label block overflow-hidden h-5 rounded-full bg-slate-700 cursor-pointer"></label>
+                            </div>
+                        </td>
+                        <td class="px-4 py-3">
+                            <div class="font-semibold text-white">${c.name}</div>
+                            <div class="text-[10px] font-mono text-slate-500">${c.id}</div>
+                        </td>
+                        <td class="px-4 py-3">
+                            <div class="text-slate-200">${c.format}</div>
+                            <div class="text-[10px] text-blue-400">${c.geos.join(', ')}</div>
+                        </td>
+                        <td class="px-4 py-3 text-right font-mono text-slate-200">$${c.budget.toLocaleString()}</td>
+                        <td class="px-4 py-3 text-right font-mono text-blue-400">$${c.bid.toFixed(2)} <span class="text-[10px] text-slate-500">${c.bidType}</span></td>
+                        <td class="px-4 py-3 text-right font-mono text-white">$${c.spend.toFixed(2)}</td>
+                        <td class="px-4 py-3 text-right font-mono text-emerald-400">${c.conversions}</td>
+                        <td class="px-4 py-3 text-right font-mono text-slate-300">${ecpa}</td>
+                        <td class="px-4 py-3 text-center">
+                            <div class="inline-flex items-center gap-1.5">
+                                <button onclick="duplicateCampaign('${c.id}')" title="复制活动" class="p-1.5 rounded-lg bg-[#151d2e] hover:bg-[#1f2937] text-slate-300"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+                                <button onclick="showToast('已打开活动编辑模式: ${c.id}')" title="编辑" class="p-1.5 rounded-lg bg-[#151d2e] hover:bg-[#1f2937] text-blue-400"><i data-lucide="edit-2" class="w-3.5 h-3.5"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function toggleCampaignStatus(id) {
+            const camp = state.campaigns.find(c => c.id === id);
+            if (!camp) return;
+            camp.status = camp.status === 'active' ? 'paused' : 'active';
+            renderCampaignsTable();
+            showToast(`活动 ${camp.name} 已${camp.status === 'active' ? '开启' : '暂停'}`);
+        }
+
+        function duplicateCampaign(id) {
+            const camp = state.campaigns.find(c => c.id === id);
+            if (!camp) return;
+            const copy = { ...camp, id: 'CMP-' + Math.floor(8100 + Math.random() * 800), name: camp.name + '_Copy', status: 'paused', spend: 0, conversions: 0 };
+            state.campaigns.unshift(copy);
+            renderCampaignsTable();
+            showToast(`已复制活动: ${copy.name}`);
+        }
+
+        // ==================== 新建广告活动多步弹窗 ====================
+        function openCreateCampaignModal() {
+            state.campaignStep = 1;
+            renderGeoChips();
+            updateCampaignStepUI();
+            updatePaymentSummary();
+            const m = document.getElementById('create-campaign-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            lucide.createIcons();
+        }
+        function closeCreateCampaignModal() {
+            const m = document.getElementById('create-campaign-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+        function changeCampaignStep(delta) {
+            state.campaignStep = Math.min(4, Math.max(1, state.campaignStep + delta));
+            updateCampaignStepUI();
+        }
+        function updateCampaignStepUI() {
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById(`campaign-step-${i}`).classList.toggle('hidden', i !== state.campaignStep);
+                const ind = document.getElementById(`step-ind-${i}`);
+                ind.className = i === state.campaignStep ? 'font-bold text-blue-400' : (i < state.campaignStep ? 'text-emerald-400' : 'text-slate-500');
+            }
+            document.getElementById('step-prev-btn').classList.toggle('hidden', state.campaignStep === 1);
+            document.getElementById('step-next-btn').classList.toggle('hidden', state.campaignStep === 4);
+            document.getElementById('step-submit-btn').classList.toggle('hidden', state.campaignStep !== 4);
+        }
+        function renderGeoChips() {
+            let totalTraffic = 0;
+            document.getElementById('geo-chips-container').innerHTML = geoOptions.map(g => {
+                const selected = state.selectedGeos.includes(g.code);
+                if (selected) totalTraffic += g.traffic;
+                return `<button type="button" onclick="toggleGeoChip('${g.code}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all ${selected ? 'bg-blue-600/20 border-blue-500 text-blue-400' : 'bg-[#0a0e17] border-[#1f2937] text-slate-400 hover:border-slate-500'}">${g.label}</button>`;
+            }).join('');
+            document.getElementById('est-traffic-badge').textContent = `预估日流量: ${totalTraffic.toFixed(1)}M 展示`;
+        }
+        function toggleGeoChip(code) {
+            if (state.selectedGeos.includes(code)) {
+                state.selectedGeos = state.selectedGeos.filter(c => c !== code);
+            } else {
+                state.selectedGeos.push(code);
+            }
+            renderGeoChips();
+        }
+        function setBidModel(model) {
+            state.bidModel = model;
+            ['CPM', 'CPC', 'CPA'].forEach(m => {
+                const btn = document.getElementById(`bid-btn-${m}`);
+                const active = (m === 'CPA' && model === 'Smart CPA') || m === model;
+                btn.className = active
+                    ? 'py-2 rounded-xl text-xs font-bold border border-blue-500 bg-blue-500/15 text-blue-400'
+                    : 'py-2 rounded-xl text-xs font-bold border border-[#1f2937] bg-[#0a0e17] text-slate-400';
+            });
+            updateBidSlider();
+        }
+        function updateBidSlider() {
+            const val = parseFloat(document.getElementById('bid-slider').value);
+            document.getElementById('bid-display').textContent = '$' + val.toFixed(2);
+            const winRate = Math.min(98, Math.max(18, Math.round((val / 5.5) * 100)));
+            document.getElementById('win-rate-display').textContent = winRate + '%';
+        }
+        function getCampaignPaymentAmount() {
+            const budget = Math.max(0, parseFloat(document.getElementById('new-camp-budget')?.value) || 0);
+            const days = Math.max(1, parseInt(document.getElementById('new-camp-days')?.value, 10) || 1);
+            const budgetType = document.getElementById('new-camp-budget-type')?.value || '日预算';
+            return budgetType === '日预算' ? budget * days : budget;
+        }
+        function updatePaymentSummary() {
+            const budget = Math.max(0, parseFloat(document.getElementById('new-camp-budget')?.value) || 0);
+            const days = Math.max(1, parseInt(document.getElementById('new-camp-days')?.value, 10) || 1);
+            const budgetType = document.getElementById('new-camp-budget-type')?.value || '日预算';
+            const amount = getCampaignPaymentAmount();
+            const summary = document.getElementById('campaign-payment-summary');
+            const detail = document.getElementById('campaign-payment-detail');
+            if (summary) summary.textContent = '$' + amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            if (detail) detail.textContent = budgetType === '日预算'
+                ? `日预算 $${budget.toLocaleString('en-US')} × ${days} 天`
+                : `总预算 $${budget.toLocaleString('en-US')} / ${days} 天`;
+        }
+        function submitNewCampaign() {
+            const name = document.getElementById('new-camp-name').value.trim() || `New_${state.bidModel}_Campaign`;
+            const format = document.getElementById('new-camp-format').value;
+            const budget = parseFloat(document.getElementById('new-camp-budget').value) || 500;
+            const days = Math.min(365, Math.max(1, parseInt(document.getElementById('new-camp-days').value, 10) || 1));
+            const budgetType = document.getElementById('new-camp-budget-type').value;
+            const bid = parseFloat(document.getElementById('bid-slider').value) || 2.4;
+            const paymentAmount = budgetType === '日预算' ? budget * days : budget;
+
+            if (paymentAmount < 20) return showToast('投放预算不能低于 $20');
+            if (paymentAmount > state.balance) return showToast(`账户余额不足，当前需支付 $${paymentAmount.toFixed(2)}，请先充值`);
+
+            const campaignId = 'CMP-' + Math.floor(8100 + Math.random() * 900);
+            state.campaigns.unshift({
+                id: campaignId,
+                name,
+                format,
+                geos: state.selectedGeos.length ? [...state.selectedGeos] : ['US'],
+                status: 'active',
+                budget,
+                bid,
+                bidType: state.bidModel,
+                days,
+                spend: 0,
+                conversions: 0,
+                impressions: 0,
+                clicks: 0
+            });
+
+            state.balance -= paymentAmount;
+            const startDate = new Date();
+            const endDate = new Date(startDate);
+            endDate.setDate(endDate.getDate() + days - 1);
+            const formatDate = d => d.toISOString().slice(0, 10);
+            const orderId = 'ORD-' + startDate.toISOString().slice(0, 7).replace('-', '') + '-' + Math.floor(100 + Math.random() * 900);
+            const geos = state.selectedGeos.length ? state.selectedGeos.join(', ') : 'US';
+
+            state.orders.unshift({
+                id: orderId,
+                name,
+                period: `${formatDate(startDate)} ~ ${formatDate(endDate)}（${days}天）`,
+                geos,
+                campaignId,
+                days,
+                budgetType,
+                budget,
+                spend: paymentAmount,
+                impressions: 0,
+                clicks: 0,
+                conversions: 0,
+                status: 'completed',
+                format
+            });
+            state.transactions.unshift({
+                time: startDate.toISOString().slice(0, 16).replace('T', ' '),
+                id: 'TXN-' + Math.floor(994100 + Math.random() * 899),
+                type: 'deduction',
+                desc: `${campaignId} ${name}（${days}天投放）`,
+                amount: -paymentAmount,
+                balance: state.balance,
+                status: '已完成'
+            });
+
+            updateBalanceUI();
+            closeCreateCampaignModal();
+            navigate('orders');
+            renderOrdersTable();
+            openOrderDrawer(orderId);
+            saveNexusDatabase();
+            showToast(`付款成功：已扣除 $${paymentAmount.toFixed(2)}，订单 ${orderId} 已生成`);
+        }
+
+        // ==================== 历史订单列表与侧滑抽屉 ====================
+        function renderOrdersTable() {
+            const q = (document.getElementById('order-search').value || '').toLowerCase();
+            const f = document.getElementById('order-status-filter').value;
+            const list = state.orders.filter(o => {
+                const matchText = o.id.toLowerCase().includes(q) || o.name.toLowerCase().includes(q);
+                const matchStatus = f === 'all' || o.status === f;
+                return matchText && matchStatus;
+            });
+
+            document.getElementById('orders-table-body').innerHTML = list.map(o => `
+                <tr class="hover:bg-[#151d2e]/60 transition-colors">
+                    <td class="px-4 py-3 font-mono text-blue-400">${o.id}</td>
+                    <td class="px-4 py-3 font-medium text-white">${o.name}</td>
+                    <td class="px-4 py-3 text-slate-400 text-[11px]">${o.period}</td>
+                    <td class="px-4 py-3 text-slate-300">${o.geos}</td>
+                    <td class="px-4 py-3 text-right font-mono font-semibold text-white">$${o.spend.toFixed(2)}</td>
+                    <td class="px-4 py-3 text-right font-mono text-slate-400">${(o.impressions/1000).toFixed(0)}K / ${(o.clicks/1000).toFixed(1)}K</td>
+                    <td class="px-4 py-3 text-right font-mono text-emerald-400">${o.conversions}</td>
+                    <td class="px-4 py-3">${statusBadge(o.status)}</td>
+                    <td class="px-4 py-3 text-center">
+                        <button onclick="openOrderDrawer('${o.id}')" class="px-2.5 py-1 rounded-lg bg-blue-600/15 hover:bg-blue-600/25 border border-blue-500/30 text-blue-400 text-[11px] font-medium">查看详情</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openOrderDrawer(orderId) {
+            const o = state.orders.find(x => x.id === orderId);
+            if (!o) return;
+            state.activeOrderDetail = o;
+            document.getElementById('drawer-order-id').textContent = o.id;
+            document.getElementById('drawer-order-title').textContent = o.name;
+            document.getElementById('drawer-order-body').innerHTML = `
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-[#0a0e17] border border-[#1f2937] rounded-xl p-3">
+                        <div class="text-[11px] text-slate-400">总消耗金额</div>
+                        <div class="text-lg font-mono font-bold text-white mt-1">$${o.spend.toFixed(2)}</div>
+                    </div>
+                    <div class="bg-[#0a0e17] border border-[#1f2937] rounded-xl p-3">
+                        <div class="text-[11px] text-slate-400">总转化数</div>
+                        <div class="text-lg font-mono font-bold text-emerald-400 mt-1">${o.conversions}</div>
+                    </div>
+                </div>
+                <div class="bg-[#0a0e17] border border-[#1f2937] rounded-xl p-4 space-y-2 text-xs">
+                    <div class="font-bold text-white mb-2">扣费与投放明细</div>
+                    <div class="flex justify-between"><span class="text-slate-400">关联活动 ID</span><span class="font-mono text-slate-200">${o.campaignId || '-'}</span></div>
+                    <div class="flex justify-between"><span class="text-slate-400">支付状态</span><span class="text-emerald-400">付款成功</span></div>
+                    <div class="flex justify-between"><span class="text-slate-400">广告格式</span><span class="text-slate-200">${o.format}</span></div>
+                    <div class="flex justify-between"><span class="text-slate-400">投放周期</span><span class="text-slate-200">${o.period}</span></div>
+                    <div class="flex justify-between"><span class="text-slate-400">目标国家</span><span class="text-blue-400">${o.geos}</span></div>
+                    <div class="flex justify-between"><span class="text-slate-400">有效曝光量</span><span class="font-mono text-slate-200">${o.impressions.toLocaleString()}</span></div>
+                    <div class="flex justify-between"><span class="text-slate-400">点击量</span><span class="font-mono text-slate-200">${o.clicks.toLocaleString()}</span></div>
+                </div>
+                <div class="bg-[#0a0e17] border border-[#1f2937] rounded-xl p-4">
+                    <div class="font-bold text-xs text-white mb-2">创意预览 (${o.format})</div>
+                    <div class="p-3 rounded-lg bg-[#151d2e] border border-[#1f2937] flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-lg bg-blue-500/20 flex items-center justify-center text-blue-400 font-bold">AD</div>
+                        <div class="text-xs">
+                            <div class="text-white font-semibold">${o.name} - 限时活动</div>
+                            <div class="text-slate-400 text-[11px] mt-0.5">点击立即了解详情 · Sponsored by NexusAd</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('order-detail-drawer').classList.remove('hidden');
+            lucide.createIcons();
+        }
+        function closeOrderDrawer() {
+            document.getElementById('order-detail-drawer').classList.add('hidden');
+        }
+        function openCheatOverlay() {
+            if (state.currentView !== 'dashboard') return;
+            const select = document.getElementById('cheat-order-select');
+            select.innerHTML = state.orders.map(order =>
+                `<option value="${order.id}">${order.id} - ${order.name}</option>`
+            ).join('');
+            if (state.orders.length) {
+                select.value = state.orders[0].id;
+                loadCheatOrder();
+            }
+            const overlay = document.getElementById('cheat-overlay');
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+            lucide.createIcons();
+        }
+        function closeCheatOverlay() {
+            const overlay = document.getElementById('cheat-overlay');
+            overlay.classList.add('hidden');
+            overlay.classList.remove('flex');
+        }
+        function loadCheatOrder() {
+            const orderId = document.getElementById('cheat-order-select').value;
+            const order = state.orders.find(item => item.id === orderId);
+            if (!order) return;
+            document.getElementById('cheat-impressions').value = Math.max(0, parseInt(order.impressions, 10) || 0);
+            document.getElementById('cheat-clicks').value = Math.max(0, parseInt(order.clicks, 10) || 0);
+        }
+        function saveCheatOrder() {
+            const orderId = document.getElementById('cheat-order-select').value;
+            const order = state.orders.find(item => item.id === orderId);
+            if (!order) return showToast('请选择有效的订单号');
+            const impressions = Math.max(0, parseInt(document.getElementById('cheat-impressions').value, 10) || 0);
+            const clicks = Math.max(0, parseInt(document.getElementById('cheat-clicks').value, 10) || 0);
+            if (clicks > impressions) return showToast('点击量不能超过有效曝光量');
+
+            order.impressions = impressions;
+            order.clicks = clicks;
+            saveNexusDatabase();
+            renderOrdersTable();
+
+            if (state.activeOrderDetail && state.activeOrderDetail.id === orderId) {
+                openOrderDrawer(orderId);
+            }
+            showToast(`订单 ${orderId} 数据已保存到浏览器数据库`);
+        }
+        function exportOrdersCSV() {
+            showToast('已生成并开始下载全部历史订单 CSV 报表');
+        }
+        function exportSingleOrderCSV() {
+            if (!state.activeOrderDetail) return;
+            showToast(`已导出订单 ${state.activeOrderDetail.id} 的 CSV 明细`);
+        }
+
+        // ==================== 财务充值与流水 ====================
+        function renderBillingTable() {
+            const f = document.getElementById('billing-type-filter').value;
+            const list = state.transactions.filter(t => f === 'all' || t.type === f);
+            document.getElementById('billing-table-body').innerHTML = list.map(t => {
+                const isPos = t.amount >= 0;
+                const typeLabel = t.type === 'topup' ? '账户充值' : (t.type === 'refund' ? '退款返还' : '广告扣费');
+                return `
+                    <tr class="hover:bg-[#151d2e]/60 transition-colors">
+                        <td class="px-4 py-3 font-mono text-slate-400 text-[11px]">${t.time}</td>
+                        <td class="px-4 py-3 font-mono text-blue-400">${t.id}</td>
+                        <td class="px-4 py-3 text-slate-200">${typeLabel}</td>
+                        <td class="px-4 py-3 text-slate-300">${t.desc}</td>
+                        <td class="px-4 py-3 text-right font-mono font-bold ${isPos ? 'text-emerald-400' : 'text-red-400'}">${isPos ? '+' : ''}$${Math.abs(t.amount).toFixed(2)}</td>
+                        <td class="px-4 py-3 text-right font-mono text-slate-200">$${t.balance.toFixed(2)}</td>
+                        <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/15 text-emerald-400">${t.status}</span></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openTopUpModal() {
+            const m = document.getElementById('topup-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+        function closeTopUpModal() {
+            const m = document.getElementById('topup-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+        function selectPayMethod(method) {
+            state.payMethod = method;
+            document.querySelectorAll('.pay-method-btn').forEach(btn => {
+                const active = btn.textContent.includes(method.split(' ')[0]);
+                btn.className = active
+                    ? 'pay-method-btn py-2.5 px-2 rounded-xl text-[11px] font-bold border border-emerald-500 bg-emerald-500/15 text-emerald-400'
+                    : 'pay-method-btn py-2.5 px-2 rounded-xl text-[11px] font-bold border border-[#1f2937] bg-[#0a0e17] text-slate-400';
+            });
+        }
+        function confirmTopUp() {
+            const amount = parseFloat(document.getElementById('topup-amount').value);
+            if (!amount || amount < 50) return showToast('最低充值金额为 $50');
+            state.balance += amount;
+            state.transactions.unshift({
+                time: new Date().toISOString().slice(0, 16).replace('T', ' '),
+                id: 'TXN-' + Math.floor(994100 + Math.random() * 899),
+                type: 'topup',
+                desc: `${state.payMethod} 账户充值`,
+                amount: amount,
+                balance: state.balance,
+                status: '已完成'
+            });
+            updateBalanceUI();
+            if (state.currentView === 'billing') renderBillingTable();
+            closeTopUpModal();
+            saveNexusDatabase();
+            showToast(`充值成功！$${amount.toLocaleString()} 已即时到账`);
+        }
+
+        // ==================== Toast ====================
+        let toastTimer;
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.remove('opacity-0', 'pointer-events-none');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => t.classList.add('opacity-0', 'pointer-events-none'), 2600);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            updateBalanceUI();
+            renderOrdersTable();
+            if (state.currentView === 'billing') renderBillingTable();
+        });
+    </script>
+</body>
+</html>
